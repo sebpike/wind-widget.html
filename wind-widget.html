@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>PWS Wind</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial,Helvetica,sans-serif;
+background:#0f2a3d;
+color:white;
+display:flex;
+justify-content:center;
+}
+
+.container{
+width:100%;
+max-width:340px;
+padding:16px;
+}
+
+.card{
+background:#173f5f;
+border-radius:14px;
+padding:18px;
+margin-bottom:12px;
+text-align:center;
+box-shadow:0 2px 8px rgba(0,0,0,0.4);
+}
+
+.windSpeed{
+font-size:46px;
+font-weight:bold;
+}
+
+.unit{
+font-size:16px;
+opacity:0.8;
+}
+
+.compass{
+margin:14px auto;
+width:90px;
+height:90px;
+border-radius:50%;
+border:2px solid rgba(255,255,255,0.4);
+position:relative;
+}
+
+.arrow{
+width:3px;
+height:36px;
+background:white;
+position:absolute;
+left:50%;
+top:12px;
+transform-origin:bottom;
+}
+
+.label{
+font-size:14px;
+opacity:0.7;
+margin-bottom:6px;
+}
+
+.small{
+font-size:16px;
+margin-top:6px;
+}
+
+.row{
+display:flex;
+justify-content:space-between;
+font-size:17px;
+margin-top:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<div class="label">Wind Speed</div>
+
+<div id="windSpeed" class="windSpeed">--</div>
+<div class="unit">knots</div>
+
+<div class="compass">
+<div id="arrow" class="arrow"></div>
+</div>
+
+<div id="direction">--</div>
+
+<div class="small">
+Gust: <span id="gust">--</span> kn
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="row">
+<div>🌡 Temp</div>
+<div id="temp">-- °C</div>
+</div>
+
+<div class="row">
+<div>🌧 Rain today</div>
+<div id="rain">-- mm</div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const apiKey="2f2df7a679ae4533adf7a679ae35334f";
+
+const url=`https://api.weather.com/v2/pws/observations/current?stationId=ICOCORKK2&format=json&units=m&apiKey=${apiKey}`;
+
+function degToCompass(num){
+const val=Math.floor((num/22.5)+0.5);
+const arr=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+return arr[(val%16)];
+}
+
+function loadWeather(){
+
+fetch(url)
+.then(r=>r.json())
+.then(data=>{
+
+let o=data.observations[0];
+
+let windKn=(o.metric.windSpeed*0.539957).toFixed(1);
+let gustKn=(o.metric.windGust*0.539957).toFixed(1);
+
+document.getElementById("windSpeed").innerHTML=windKn;
+document.getElementById("gust").innerHTML=gustKn;
+
+let dir=o.winddir;
+
+document.getElementById("direction").innerHTML=
+degToCompass(dir)+" ("+dir+"°)";
+
+document.getElementById("arrow").style.transform=
+"rotate("+dir+"deg)";
+
+document.getElementById("temp").innerHTML=o.metric.temp+" °C";
+
+document.getElementById("rain").innerHTML=o.metric.precipTotal+" mm";
+
+});
+
+}
+
+loadWeather();
+
+setInterval(loadWeather,60000);
+
+</script>
+
+</body>
+</html>
